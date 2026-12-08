@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA 6 ACCESS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 35px;
+    letter-spacing: 2px;
+}
+
+.intro {
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.warning {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.message {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+.subscribe-btn,
+.unlock-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: white;
+    color: black;
+    border: none;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.subscribe-btn:hover,
+.unlock-btn:hover {
+    background: #cccccc;
+}
+
+.subscribe-btn:disabled {
+    cursor: default;
+    opacity: 0.8;
+}
+
+.lock-status {
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 30px;
+}
+
+.unlock-section {
+    display: none;
+    margin-top: 30px;
+    animation: appear 0.7s ease;
+}
+
+.unlock-section h2 {
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+.unlock-btn {
+    margin-top: 20px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media(max-width: 480px) {
+    h1 {
+        font-size: 27px;
+    }
+
+    .warning {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>GTA 6 ACCESS</h1>
+
+    <p class="intro">
+        So guys, I said many times... IT'S FAKE?! 💀
+    </p>
+
+    <p class="warning">
+        I TOLD YOU MANY TIMES! 💀
+    </p>
+
+    <p class="message">
+        So you cannot go now. You need to subscribe to my
+        channel first. If you do, something might unlock down
+        below... Maybe you can play GTA 6 from there. 👀
+    </p>
+
+    <button class="subscribe-btn" id="subscribeBtn">
+        SUBSCRIBE NOW
+    </button>
+
+    <p class="lock-status" id="lockStatus">
+        🔒 LINK LOCKED
+    </p>
+
+    <div class="unlock-section" id="unlockSection">
+
+        <h2>🔓 LINK UNLOCKED</h2>
+
+        <a
+            class="unlock-btn"
+            href="https://www.rockstargames.com/VI"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            PLAY GTA 6 NOW
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+const CHANNEL_URL =
+    "https://www.youtube.com/@Winjo_Gamerz";
+
+const subscribeBtn =
+    document.getElementById("subscribeBtn");
+
+const lockStatus =
+    document.getElementById("lockStatus");
+
+const unlockSection =
+    document.getElementById("unlockSection");
+
+let waitingForReturn = false;
+let countdownStarted = false;
+let unlocked = false;
+
+subscribeBtn.addEventListener("click", function () {
+
+    if (unlocked || countdownStarted) return;
+
+    // Remember that the viewer clicked Subscribe
+    sessionStorage.setItem("gta6_pending", "true");
+
+    waitingForReturn = true;
+
+    subscribeBtn.textContent = "RETURN HERE TO CONTINUE...";
+
+    // Open the YouTube channel in a new tab
+    window.open(CHANNEL_URL, "_blank", "noopener,noreferrer");
+
+});
+
+// Start countdown when viewer returns
+function checkReturn() {
+
+    if (!waitingForReturn) return;
+
+    if (document.visibilityState !== "visible") return;
+
+    if (!document.hasFocus()) return;
+
+    if (countdownStarted || unlocked) return;
+
+    if (sessionStorage.getItem("gta6_pending") !== "true") {
+        return;
+    }
+
+    startCountdown();
+}
+
+function startCountdown() {
+
+    countdownStarted = true;
+    waitingForReturn = false;
+
+    let seconds = 5;
+
+    subscribeBtn.disabled = true;
+    subscribeBtn.textContent = seconds + "...";
+
+    const timer = setInterval(() => {
+
+        seconds--;
+
+        if (seconds > 0) {
+            subscribeBtn.textContent = seconds + "...";
+        } else {
+
+            clearInterval(timer);
+
+            unlockPage();
+
+        }
+
+    }, 1000);
+}
+
+function unlockPage() {
+
+    unlocked = true;
+
+    sessionStorage.removeItem("gta6_pending");
+
+    subscribeBtn.textContent = "UNLOCKED!";
+
+    lockStatus.textContent = "🔓 LINK UNLOCKED";
+
+    unlockSection.style.display = "block";
+
+    subscribeBtn.disabled = true;
+}
+
+// Detect when viewer returns to the original tab
+document.addEventListener("visibilitychange", checkReturn);
+
+window.addEventListener("focus", checkReturn);
+
+window.addEventListener("pageshow", checkReturn);
+
+// Restore pending state if the page is revisited
+if (sessionStorage.getItem("gta6_pending") === "true") {
+    waitingForReturn = true;
+    subscribeBtn.textContent = "RETURN HERE TO CONTINUE...";
+}
+</script>
+
+</body>
+</html>

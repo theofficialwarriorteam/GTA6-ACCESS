@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,7 +55,7 @@ h1 {
 }
 
 .subscribe-btn,
-.unlock-btn {
+.access-btn {
     display: block;
     width: 100%;
     padding: 16px;
@@ -69,7 +70,7 @@ h1 {
 }
 
 .subscribe-btn:hover,
-.unlock-btn:hover {
+.access-btn:not(:disabled):hover {
     background: #cccccc;
 }
 
@@ -78,25 +79,37 @@ h1 {
     opacity: 0.8;
 }
 
-.lock-status {
-    font-size: 19px;
-    font-weight: bold;
+.access-btn {
     margin-top: 30px;
+    background: #222;
+    color: white;
+    border: 1px solid #555;
+    cursor: default;
+    line-height: 1.8;
 }
 
-.unlock-section {
-    display: none;
-    margin-top: 30px;
+.access-btn:disabled {
+    opacity: 1;
+}
+
+.access-btn.unlocked {
+    background: white;
+    color: black;
+    border: none;
+    cursor: pointer;
     animation: appear 0.7s ease;
 }
 
-.unlock-section h2 {
-    font-size: 22px;
-    margin-bottom: 25px;
+.access-btn.unlocked:hover {
+    background: #cccccc;
 }
 
-.unlock-btn {
-    margin-top: 20px;
+.access-btn span {
+    display: block;
+}
+
+.access-btn .play-text {
+    margin-top: 5px;
 }
 
 @keyframes appear {
@@ -146,24 +159,10 @@ h1 {
         SUBSCRIBE NOW
     </button>
 
-    <p class="lock-status" id="lockStatus">
+    <!-- ONE LOCKED / UNLOCKED BUTTON -->
+    <button class="access-btn" id="accessBtn" disabled>
         🔒 LINK LOCKED
-    </p>
-
-    <div class="unlock-section" id="unlockSection">
-
-        <h2>🔓 LINK UNLOCKED</h2>
-
-        <a
-            class="unlock-btn"
-            href="https://www.rockstargames.com/VI"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            PLAY GTA 6 NOW
-        </a>
-
-    </div>
+    </button>
 
 </div>
 
@@ -171,14 +170,14 @@ h1 {
 const CHANNEL_URL =
     "https://www.youtube.com/@Winjo_Gamerz";
 
+const GTA_URL =
+    "https://www.rockstargames.com/VI";
+
 const subscribeBtn =
     document.getElementById("subscribeBtn");
 
-const lockStatus =
-    document.getElementById("lockStatus");
-
-const unlockSection =
-    document.getElementById("unlockSection");
+const accessBtn =
+    document.getElementById("accessBtn");
 
 let waitingForReturn = false;
 let countdownStarted = false;
@@ -186,29 +185,24 @@ let unlocked = false;
 
 subscribeBtn.addEventListener("click", function () {
 
-    if (unlocked || countdownStarted) return;
+    if (unlocked || countdownStarted || waitingForReturn) return;
 
-    // Remember that the viewer clicked Subscribe
     sessionStorage.setItem("gta6_pending", "true");
 
     waitingForReturn = true;
 
     subscribeBtn.textContent = "RETURN HERE TO CONTINUE...";
 
-    // Open the YouTube channel in a new tab
-    window.open(CHANNEL_URL, "_blank", "noopener,noreferrer");
+    window.open(CHANNEL_URL, "_blank");
 
 });
 
-// Start countdown when viewer returns
+// Detect when viewer returns to original tab
 function checkReturn() {
 
     if (!waitingForReturn) return;
-
     if (document.visibilityState !== "visible") return;
-
     if (!document.hasFocus()) return;
-
     if (countdownStarted || unlocked) return;
 
     if (sessionStorage.getItem("gta6_pending") !== "true") {
@@ -235,11 +229,8 @@ function startCountdown() {
         if (seconds > 0) {
             subscribeBtn.textContent = seconds + "...";
         } else {
-
             clearInterval(timer);
-
             unlockPage();
-
         }
 
     }, 1000);
@@ -251,27 +242,36 @@ function unlockPage() {
 
     sessionStorage.removeItem("gta6_pending");
 
-    subscribeBtn.textContent = "UNLOCKED!";
+    subscribeBtn.style.display = "none";
 
-    lockStatus.textContent = "🔓 LINK UNLOCKED";
+    // Change the SAME locked button into the unlocked button
+    accessBtn.innerHTML = `
+        <span>🔓 LINK UNLOCKED</span>
+        <span class="play-text">PLAY GTA 6 NOW</span>
+    `;
 
-    unlockSection.style.display = "block";
+    accessBtn.disabled = false;
+    accessBtn.classList.add("unlocked");
 
-    subscribeBtn.disabled = true;
+    // Open official GTA 6 page when clicked
+    accessBtn.addEventListener("click", function () {
+        if (unlocked) {
+            window.open(GTA_URL, "_blank");
+        }
+    });
 }
 
-// Detect when viewer returns to the original tab
+// Detect return to original tab
 document.addEventListener("visibilitychange", checkReturn);
-
 window.addEventListener("focus", checkReturn);
-
 window.addEventListener("pageshow", checkReturn);
 
-// Restore pending state if the page is revisited
+// Restore pending state if page is revisited
 if (sessionStorage.getItem("gta6_pending") === "true") {
     waitingForReturn = true;
     subscribeBtn.textContent = "RETURN HERE TO CONTINUE...";
 }
+
 </script>
 
 </body>
